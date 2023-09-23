@@ -1,55 +1,45 @@
-class Ball:
-    def __init__(self, r, a, big_r):
-        self.r = r
-        self.x = random(0, 400)
-        self.y = random(0, 400)
-        self.rr = big_r + r
-        
-        self.xdir = random(-4, 4)
-        self.ydir = random(-3, 3)
-        
-    def show(self):
-        fill(0, 255, 0)
-        ellipse(self.x, self.y, self.r*2, self.r*2)
-        
-        noFill()
-        stroke(255, 255, 255)
-        #ellipse(self.x, self.y, self.rr*2, self.rr*2)
-    
-    def move(self):
-        self.x += self.xdir
-        self.y += self.ydir        
-        if (self.x > 410 or self.x < -10):
-            self.xdir = -self.xdir
-        elif (self.y > 410 or self.y < -10):
-            self.ydir = -self.ydir
-        
-            
-ball_list = []
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Moon Orbiting Earth</title>
+</head>
+<body>
+  <canvas id="canvas" width="800" height="800"></canvas>
 
-def check_for_collision(ball_list):
-    for i in range(len(ball_list)):
-        for j in range(len(ball_list)):
-            diff = sqrt(pow((ball_list[i].x - ball_list[j].x), 2) + pow(ball_list[i].y - ball_list[j].y, 2))
-            if (diff < (ball_list[i].rr + ball_list[j].rr)):
-                fill(0, 255, 255)
-                line(ball_list[i].x, ball_list[i].y, ball_list[j].x, ball_list[j].y)
-            
-def setup():
-    size(400, 400)
-    
-    # Change the number below to control the 
-    # number of balls to draw
-    BALLS_RENDERED = 15
-    for i in range(BALLS_RENDERED):
-        ball_list.append(Ball(5, 0, 40))
-        
-def draw():
-    background(0)
-    
-    for i in range(len(ball_list)):
-        ball_list[i].show()
-        ball_list[i].move()
-    
-    check_for_collision(ball_list)
-        
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const earthRadius = 100;
+    const moonRadius = 30;
+    let angle = 0;
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const earthX = canvas.width / 2;
+      const earthY = canvas.height / 2;
+
+      const moonX = earthX + 150 * Math.cos(angle);
+      const moonY = earthY + 150 * Math.sin(angle);
+
+      // Draw Earth
+      ctx.beginPath();
+      ctx.arc(earthX, earthY, earthRadius, 0, 2 * Math.PI);
+      ctx.fillStyle = 'blue';
+      ctx.fill();
+
+      // Draw Moon
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonRadius, 0, 2 * Math.PI);
+      ctx.fillStyle = 'gray';
+      ctx.fill();
+
+      angle += 0.01; // Increase the angle to make the moon orbit
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  </script>
+</body>
+</html>
