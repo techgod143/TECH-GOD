@@ -1,6 +1,6 @@
 require("./config.js");
 const {
-  default: GODBOTConnect,
+  default: A17Connect,
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
@@ -51,7 +51,7 @@ const store = makeInMemoryStore({
 async function startA17() {
   console.log(
     color(
-      figlet.textSync("A17 Bot MD", {
+      figlet.textSync("GOD BOT MD", {
         font: "Standard",
         horizontalLayout: "default",
         vertivalLayout: "default",
@@ -62,14 +62,14 @@ async function startA17() {
       "green"
     )
   );
-  console.log(color('\nHello, I am Tech-God, the main Developer of this bot.\n\nThanks for using: GOD Bot.', 'aqua'))
-  console.log(color('\nYou can follow me on YouTube: @techgod143', 'aqua'))
+  console.log(color('\nHello\n\nThanks for using: GOD BOT.', 'aqua'))
+  console.log(color('\nYou can subscribe me on Youtube: Tech-God', 'aqua'))
 
-  const { state, saveCreds } = await useMultiFileAuthState("./A17-SESSION");
+  const { state, saveCreds } = await useMultiFileAuthState("./SESSION");
   const A17 = A17Connect({
     logger: pino({ level: "silent" }),
     printQRInTerminal: true,
-    browser: ["A17 Bot", "Safari", "3.O"],
+    browser: ["GOD BOT", "Safari", "3.O"],
     auth: state,
   });
 
@@ -258,7 +258,7 @@ A17.ev.on('group-participants.update', async (anu) => {
           A17text = `
 Hello @${WAuserName.split("@")[0]},
 
-I am *A17 Bot*, Welcome to ${metadata.subject}.
+I am *GOD BOT*, Welcome to ${metadata.subject}.
 
 *Group Description:*
 ${metadata.desc}
