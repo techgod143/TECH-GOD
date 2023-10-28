@@ -1,8 +1,1 @@
-<span class="letter">T</span>
-        <span class="letter">E</span>
-        <span class="letter">C</span>
-        <span class="letter">H</span>
-        <span class="letter">  .....</span>
-        <span class="letter">G</span>
-        <span class="letter">O</span>
-        <span class="letter">D</span>
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=999&size=30&duration=2000&pause=1000&color=45FF11&random=true&width=700&lines=I+always+Help+You+on+My+yt+channel;Tech+God)](https://git.io/typing-svg)
