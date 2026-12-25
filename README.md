@@ -423,8 +423,6 @@ PHONE_NUMBER=91XXXXXXXXXX npm start
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=18&duration=3000&pause=1000&color=00FF41&center=true&vCenter=true&width=520&lines=Thanks+for+visiting+TECH-GOD;Star+%E2%AD%90+Fork+%F0%9F%8D%B4+Deploy+%F0%9F%9A%80" alt="Thanks" />
 
-**Code • Music • Friendship**
-
 <sub>Built by <a href="https://github.com/techgod143">Tech God</a> • MIT License</sub>
 
 </div>
