@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "@whiskeysockets/baileys": "latest",
+    "pino": "^9.0.0",
+    "qrcode": "^1.5.4"
+  },
+  "description": "Tech God WhatsApp bot: downloaders, group admin, auto online/status/read/call-reject",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "main": "index.js",
+  "name": "tech-god",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "version": "1.0.0"
+}
