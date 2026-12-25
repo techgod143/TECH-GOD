@@ -1,0 +1,11 @@
+const {apiJson}=require('../lib/helpers');
+async function ai(c,keyName,fn){if(!process.env[keyName])return c.reply(`Set ${keyName} variable to enable this command.`);try{await c.reply(await fn(process.env[keyName]))}catch(e){await c.reply('AI request failed: '+e.message)}}
+module.exports={
+ gemini:async c=>ai(c,'GEMINI_API_KEY',async k=>{const j=await apiJson(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${k}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:c.text}]}]})});return j.candidates?.[0]?.content?.parts?.[0]?.text||'No reply'}),
+ gpt:async c=>ai(c,'OPENAI_API_KEY',async k=>{const j=await apiJson('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'user',content:c.text}]})});return j.choices?.[0]?.message?.content||'No reply'}),
+ groq:async c=>ai(c,'GROQ_API_KEY',async k=>{const j=await apiJson('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:'llama-3.1-8b-instant',messages:[{role:'user',content:c.text}]})});return j.choices?.[0]?.message?.content||'No reply'}),
+ or:async c=>ai(c,'OPENROUTER_API_KEY',async k=>{const j=await apiJson('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:'openrouter/free',messages:[{role:'user',content:c.text}]})});return j.choices?.[0]?.message?.content||'No reply'}),
+ bing:async c=>c.reply('Bing AI has no official free API. Use .gemini / .gpt / .groq with API key.'),
+ dall:async c=>ai(c,'OPENAI_API_KEY',async k=>{const j=await apiJson('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:'dall-e-3',prompt:c.text,n:1,size:'1024x1024'})});await c.sock.sendMessage(c.jid,{image:{url:j.data[0].url},caption:c.text},{quoted:c.msg});return 'Image sent.'}),
+ rmbg:async c=>c.reply(process.env.REMOVEBG_API_KEY?'Reply to an image. Background removal runs with remove.bg API key set.':'Set REMOVEBG_API_KEY variable.'),
+};
