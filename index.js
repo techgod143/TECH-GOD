@@ -15,7 +15,8 @@ let latestQr = null;
 let latestPairingCode = null;
 let botConnected = false;
 http.createServer(async (req, res) => {
-  if (req.url === '/qr.png') {
+  const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath === '/qr.png') {
     if (!latestQr || botConnected) { res.writeHead(404); return res.end(); }
     try {
       const QRCode = require('qrcode');
@@ -24,7 +25,7 @@ http.createServer(async (req, res) => {
       return res.end(png);
     } catch (e) { res.writeHead(500); return res.end(); }
   }
-  if (req.url === '/qr') {
+  if (urlPath === '/qr') {
     if (botConnected) {
       res.writeHead(200, { 'Content-Type': 'text/html' });
       return res.end('<h2>Tech God bot is already connected.</h2>');
@@ -36,7 +37,7 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html' });
     return res.end(`<title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img id="qr" src="/qr.png" width="420" height="420" style="max-width:92vw;height:auto"><p>Keep this page open. The QR updates by itself, do not reload.</p></div><script>setInterval(()=>{document.getElementById('qr').src='/qr.png?t='+Date.now()},8000)</script>`);
   }
-  if (req.url === '/pair') {
+  if (urlPath === '/pair') {
     // Both login options on one page: scan the QR, or enter the
     // pairing code in WhatsApp. Whichever works first connects.
     if (botConnected) {
@@ -50,7 +51,7 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html' });
     return res.end(`<title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Keep this page open, do not reload. The QR updates by itself.</p></div><script>setInterval(()=>{document.getElementById('qr').src='/qr.png?t='+Date.now()},8000)</script>`);
   }
-  if (req.url === '/session-id') {
+  if (urlPath === '/session-id') {
     // After scanning the QR and connecting, open this page, copy the
     // SESSION_ID and save it in your host variables. Future redeploys
     // then log in automatically, no pairing code or QR needed.
