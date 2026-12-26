@@ -85,6 +85,8 @@ for (const file of fs.readdirSync(path.join(__dirname, 'plugins'))) {
 
 const startTime = Date.now();
 let pairingRequested = false;
+let pairingTimer = null;
+let restartTimer = null;
 const spamMap = new Map();
 const runtime = () => {
   const s = Math.floor((Date.now() - startTime) / 1000);
@@ -127,10 +129,10 @@ async function startBot() {
       } catch (e) {
         const waitMin = Math.min(5 * attempt, 30);
         console.log(`Pairing code error: ${e.message}. Retrying in ${waitMin} minutes. Do not redeploy, that resets the wait.`);
-        setTimeout(requestCode, waitMin * 60 * 1000);
+        pairingTimer = setTimeout(requestCode, waitMin * 60 * 1000);
       }
     };
-    setTimeout(requestCode, 3000);
+    pairingTimer = setTimeout(requestCode, 3000);
   }
 
   sock.ev.on('creds.update', saveCreds);
@@ -142,6 +144,7 @@ async function startBot() {
     }
     if (connection === 'open') {
       botConnected = true;
+      if (pairingTimer) { clearTimeout(pairingTimer); pairingTimer = null; }
       latestQr = null;
       latestPairingCode = null;
       console.log(`${config.botName} connected. ${Object.keys(commands).length} commands loaded.`);
@@ -153,13 +156,22 @@ async function startBot() {
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode;
       console.log('Connection closed, code:', code);
-      if (code !== DisconnectReason.loggedOut) {
-        // If pairing never completed, the old pairing code is dead once the
-        // socket closes. Allow a fresh code on the next start instead of
-        // leaving the operator entering an expired code.
-        if (!sock.authState.creds.registered) pairingRequested = false;
-        setTimeout(startBot, 3000);
-      } else console.log('Logged out. Delete session folder and connect again.');
+      botConnected = false;
+      // Stop pairing-code retries belonging to this dead socket, otherwise
+      // they keep firing on a closed connection and pile up timeouts.
+      if (pairingTimer) { clearTimeout(pairingTimer); pairingTimer = null; }
+      pairingRequested = false;
+      if (code === DisconnectReason.loggedOut) {
+        // Session is invalid (401). Clear it and start fresh so a new QR
+        // is generated instead of dying with "delete session folder".
+        console.log('Logged out. Clearing session and generating a fresh QR.');
+        try { fs.rmSync(sessionDir, { recursive: true, force: true }); } catch (_) {}
+      }
+      // 515 = restart required right after pairing, reconnect fast.
+      // One restart at a time, no overlapping sockets.
+      if (!restartTimer) {
+        restartTimer = setTimeout(() => { restartTimer = null; startBot(); }, code === 515 ? 1000 : 3000);
+      }
     }
   });
 
