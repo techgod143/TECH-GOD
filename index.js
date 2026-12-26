@@ -12,6 +12,7 @@ const healthPort = Number(process.env.PORT || 8000);
 // (rate-overlimit) after repeated attempts; scanning a QR is the
 // alternative way to link. Open /qr and scan it from WhatsApp.
 let latestQr = null;
+let latestPairingCode = null;
 let botConnected = false;
 http.createServer(async (req, res) => {
   if (req.url === '/qr') {
@@ -32,6 +33,27 @@ http.createServer(async (req, res) => {
       res.writeHead(500, { 'Content-Type': 'text/plain' });
       return res.end('QR error: ' + e.message);
     }
+  }
+  if (req.url === '/pair') {
+    // Both login options on one page: scan the QR, or enter the
+    // pairing code in WhatsApp. Whichever works first connects.
+    if (botConnected) {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end('<h2>Tech God bot is already connected.</h2><p>Get your SESSION_ID: <a href="/session-id">/session-id</a></p>');
+    }
+    let qrImg = '<p>QR is loading...</p>';
+    if (latestQr) {
+      try {
+        const QRCode = require('qrcode');
+        const img = await QRCode.toDataURL(latestQr, { width: 360, margin: 2 });
+        qrImg = `<img src="${img}" width="360" height="360">`;
+      } catch (_) {}
+    }
+    const codeHtml = latestPairingCode
+      ? `<h1 style="letter-spacing:4px">${latestPairingCode}</h1><p>WhatsApp &gt; Linked devices &gt; Link device &gt; Link with phone number instead</p>`
+      : '<p>Pairing code is not available yet (WhatsApp rate limit). Use the QR scan, or wait and refresh.</p>';
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    return res.end(`<meta http-equiv="refresh" content="20"><title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Page refreshes automatically.</p></div>`);
   }
   if (req.url === '/session-id') {
     // After scanning the QR and connecting, open this page, copy the
@@ -103,6 +125,7 @@ async function startBot() {
       attempt += 1;
       try {
         const code = await sock.requestPairingCode(config.phoneNumber);
+        latestPairingCode = code;
         console.log(`\nPairing code: ${code}`);
         console.log('WhatsApp > Linked devices > Link device > Link with phone number instead\n');
       } catch (e) {
@@ -124,6 +147,7 @@ async function startBot() {
     if (connection === 'open') {
       botConnected = true;
       latestQr = null;
+      latestPairingCode = null;
       console.log(`${config.botName} connected. ${Object.keys(commands).length} commands loaded.`);
       if (config.alwaysOnline && !global.__presenceTimer) {
         sock.sendPresenceUpdate('available').catch(() => {});
