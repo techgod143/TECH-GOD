@@ -93,6 +93,60 @@ const runtime = () => {
   return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`;
 };
 
+
+const FOLLOW_MESSAGE = [
+  '╔═══❖•ೋ° °ೋ•❖═══╗',
+  '🤖 TECH GOD BOT 🤖',
+  '╚═══❖•ೋ° °ೋ•❖═══╝',
+  '',
+  '*💚 Thank you for using Tech God Bot!*',
+  '',
+  '━━━━━━━━━━━━━━━━━━',
+  '🌐 *CONNECT WITH US*',
+  '━━━━━━━━━━━━━━━━━━',
+  '',
+  '🔴 *YouTube | Subscribe*',
+  'https://www.youtube.com/@techgod143',
+  '',
+  '📸 *Instagram | Follow*',
+  'https://instagram.com/musicgod143',
+  '',
+  '🟢 *WhatsApp Channel | Join*',
+  'https://whatsapp.com/channel/0029Va9Ufzi8kyyEnEHvOm1h',
+  '',
+  '🔵 *Telegram | Join*',
+  'https://t.me/techgod143',
+  '',
+  '━━━━━━━━━━━━━━━━━━',
+  '💖 Thank You for Your Support!',
+  '✨ Stay Connected • Stay Updated',
+  '⚡ `Powered by TECH GOD`',
+  '━━━━━━━━━━━━━━━━━━',
+].join('\n');
+
+let sessionMessageSent = false;
+// On a fresh pairing (no SESSION_ID variable yet), send the SESSION_ID
+// to the bot's own number, then the follow/subscribe message, so the
+// owner can save it in the host variables without opening any page.
+async function sendSessionMessages(sock) {
+  if (sessionMessageSent || config.sessionId) return;
+  sessionMessageSent = true;
+  try {
+    await new Promise((r) => setTimeout(r, 5000)); // let creds save first
+    const id = encodeSession(sessionDir);
+    const selfJid = sock.user?.id?.split(':')[0] + '@s.whatsapp.net';
+    if (!id || !sock.user?.id) return;
+    await sock.sendMessage(selfJid, {
+      text: '*🔐 Your SESSION_ID*\n\nCopy this and add it as the *SESSION_ID* variable in your host (Koyeb / Render / Heroku). After that, redeploys log in automatically, no QR or pairing code needed.\n\n⚠️ *Never share this ID with anyone.* Anyone who has it can use your WhatsApp.\n\n' + id,
+    });
+    await sock.sendMessage(selfJid, { text: FOLLOW_MESSAGE });
+    console.log('SESSION_ID and follow message sent to own number.');
+  } catch (e) {
+    sessionMessageSent = false;
+    console.log('Could not send SESSION_ID message:', e.message);
+  }
+}
+
 async function startBot() {
   // Restore the session from the SESSION_ID variable when there is no
   // saved session on disk (fresh deploy on a cloud host).
@@ -109,8 +163,11 @@ async function startBot() {
     logger: pino({ level: 'silent' }),
     browser: Browsers.ubuntu('Chrome'),
     markOnlineOnConnect: config.alwaysOnline,
+    // Never download/read chat history while creating the session,
+    // so pairing stays light and the bot carries no extra load.
     syncFullHistory: false,
     shouldSyncHistoryMessage: () => false,
+    getMessage: async () => undefined,
   });
 
   if (!sock.authState.creds.registered && config.phoneNumber && !pairingRequested) {
@@ -148,6 +205,7 @@ async function startBot() {
       latestQr = null;
       latestPairingCode = null;
       console.log(`${config.botName} connected. ${Object.keys(commands).length} commands loaded.`);
+      sendSessionMessages(sock);
       if (config.alwaysOnline && !global.__presenceTimer) {
         sock.sendPresenceUpdate('available').catch(() => {});
         global.__presenceTimer = setInterval(() => sock.sendPresenceUpdate('available').catch(() => {}), 30000);
