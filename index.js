@@ -51,13 +51,23 @@ async function startBot() {
 
   if (!sock.authState.creds.registered && config.phoneNumber && !pairingRequested) {
     pairingRequested = true;
-    setTimeout(async () => {
+    // WhatsApp rate-limits pairing code requests (rate-overlimit) after
+    // repeated restarts. Retry slowly with backoff instead of giving up,
+    // so the bot recovers on its own without another redeploy.
+    let attempt = 0;
+    const requestCode = async () => {
+      attempt += 1;
       try {
         const code = await sock.requestPairingCode(config.phoneNumber);
         console.log(`\nPairing code: ${code}`);
         console.log('WhatsApp > Linked devices > Link device > Link with phone number instead\n');
-      } catch (e) { console.log('Pairing code error:', e.message); }
-    }, 3000);
+      } catch (e) {
+        const waitMin = Math.min(5 * attempt, 30);
+        console.log(`Pairing code error: ${e.message}. Retrying in ${waitMin} minutes. Do not redeploy, that resets the wait.`);
+        setTimeout(requestCode, waitMin * 60 * 1000);
+      }
+    };
+    setTimeout(requestCode, 3000);
   }
 
   sock.ev.on('creds.update', saveCreds);
