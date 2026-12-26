@@ -5,7 +5,31 @@ const http = require('http');
 // Health server for cloud hosts (Koyeb/Render) that health-check a web port.
 // Without this, the host kills the bot when the TCP health check fails.
 const healthPort = Number(process.env.PORT || 8000);
-http.createServer((req, res) => {
+// Latest WhatsApp QR string. Pairing codes get rate-limited
+// (rate-overlimit) after repeated attempts; scanning a QR is the
+// alternative way to link. Open /qr and scan it from WhatsApp.
+let latestQr = null;
+let botConnected = false;
+http.createServer(async (req, res) => {
+  if (req.url === '/qr') {
+    if (botConnected) {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end('<h2>Tech God bot is already connected.</h2>');
+    }
+    if (!latestQr) {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end('<meta http-equiv="refresh" content="3"><h2>QR is loading, please wait...</h2>');
+    }
+    try {
+      const QRCode = require('qrcode');
+      const img = await QRCode.toDataURL(latestQr, { width: 420, margin: 2 });
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end(`<meta http-equiv="refresh" content="20"><title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img src="${img}" width="420" height="420"><p>QR refreshes automatically. Scan quickly.</p></div>`);
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      return res.end('QR error: ' + e.message);
+    }
+  }
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('Tech God bot is running\n');
 }).listen(healthPort, () => console.log(`Health server listening on port ${healthPort}`));
@@ -73,8 +97,13 @@ async function startBot() {
   sock.ev.on('creds.update', saveCreds);
 
   sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
-    if (qr && !config.phoneNumber) console.log('Set PHONE_NUMBER for a pairing code, or scan QR.');
+    if (qr) {
+      latestQr = qr;
+      console.log('QR updated. Open the /qr page on the bot URL and scan it with WhatsApp.');
+    }
     if (connection === 'open') {
+      botConnected = true;
+      latestQr = null;
       console.log(`${config.botName} connected. ${Object.keys(commands).length} commands loaded.`);
       if (config.alwaysOnline && !global.__presenceTimer) {
         sock.sendPresenceUpdate('available').catch(() => {});
