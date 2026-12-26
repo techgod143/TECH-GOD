@@ -17,6 +17,23 @@ let latestPairingCode = null;
 let botConnected = false;
 http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath === '/api/pair-code') {
+    // Request a pairing code only on demand (see note in startBot).
+    try {
+      const phone = (new URL(req.url, 'http://x').searchParams.get('phone') || '').replace(/\D/g, '');
+      const number = phone || require('./config').phoneNumber;
+      if (!currentSock || botConnected) throw new Error('Bot is not waiting for pairing');
+      if (!number) throw new Error('Enter your number with country code');
+      const code = await currentSock.requestPairingCode(number);
+      latestPairingCode = code;
+      console.log('Pairing code requested from /pair page.');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ code }));
+    } catch (e) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: e.message }));
+    }
+  }
   if (urlPath === '/api/qr-status') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({ qr: latestQrDataUrl, connected: botConnected, pairingCode: latestPairingCode }));
@@ -40,7 +57,7 @@ http.createServer(async (req, res) => {
       return res.end('<meta http-equiv="refresh" content="3"><h2>QR is loading, please wait...</h2>');
     }
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    return res.end(`<title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img id="qr" alt="QR code" width="420" height="420" style="max-width:92vw;height:auto"><p>Keep this page open. The QR updates by itself, do not reload.</p></div><script>let lastQr='';async function poll(){try{const d=await(await fetch('/api/qr-status')).json();if(d.connected){document.body.innerHTML='<h2>Tech God bot is connected.</h2>';return}if(d.qr&&d.qr!==lastQr){lastQr=d.qr;document.getElementById('qr').src=d.qr}const pc=document.getElementById('pairCode');if(pc&&d.pairingCode)pc.innerHTML='<h1 style="letter-spacing:4px">'+d.pairingCode+'</h1>'}catch(e){}}poll();setInterval(poll,2000)</script>`);
+    return res.end(`<title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img id="qr" alt="QR code" width="420" height="420" style="max-width:92vw;height:auto"><p>Keep this page open. The QR updates by itself, do not reload.</p></div><script>let lastQr='';async function poll(){try{const d=await(await fetch('/api/qr-status')).json();if(d.connected){document.body.innerHTML='<h2>Tech God bot is connected.</h2>';return}if(d.qr&&d.qr!==lastQr){lastQr=d.qr;document.getElementById('qr').src=d.qr}const pc=document.getElementById('pairCode');if(pc&&d.pairingCode)pc.innerHTML='<h1 style="letter-spacing:4px">'+d.pairingCode+'</h1>'}catch(e){}}poll();setInterval(poll,2000);async function getCode(){const m=document.getElementById('codeMsg');m.textContent='Requesting code...';try{const p=document.getElementById('phone').value;const d=await(await fetch('/api/pair-code?phone='+encodeURIComponent(p))).json();if(d.code){document.getElementById('pairCode').innerHTML='<h1 style=\"letter-spacing:4px\">'+d.code+'</h1>';m.textContent='Enter this code in WhatsApp > Linked devices > Link with phone number instead'}else m.textContent='Error: '+d.error}catch(e){m.textContent='Error: '+e.message}}</script>`);
   }
   if (urlPath === '/pair') {
     // Both login options on one page: scan the QR, or enter the
@@ -52,9 +69,9 @@ http.createServer(async (req, res) => {
     const qrImg = '<img id="qr" alt="QR code" width="420" height="420" style="max-width:92vw;height:auto">';
     const codeHtml = '<div id="pairCode">' + (latestPairingCode
       ? `<h1 style="letter-spacing:4px">${latestPairingCode}</h1><p>WhatsApp &gt; Linked devices &gt; Link device &gt; Link with phone number instead</p>`
-      : '<p>Pairing code is not available yet (WhatsApp rate limit). Use the QR scan, or wait and refresh.</p>') + '</div>';
+      : '<p>Tap the button to get a pairing code for your number.</p>') + '<p><input id="phone" placeholder="91XXXXXXXXXX" style="padding:10px;font-size:16px;width:220px"> <button onclick="getCode()" style="padding:10px 16px;font-size:16px">Get pairing code</button></p><p id="codeMsg"></p></div>';
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    return res.end(`<title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Keep this page open, do not reload. The QR updates by itself.</p></div><script>let lastQr='';async function poll(){try{const d=await(await fetch('/api/qr-status')).json();if(d.connected){document.body.innerHTML='<h2>Tech God bot is connected.</h2>';return}if(d.qr&&d.qr!==lastQr){lastQr=d.qr;document.getElementById('qr').src=d.qr}const pc=document.getElementById('pairCode');if(pc&&d.pairingCode)pc.innerHTML='<h1 style="letter-spacing:4px">'+d.pairingCode+'</h1>'}catch(e){}}poll();setInterval(poll,2000)</script>`);
+    return res.end(`<title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Keep this page open, do not reload. The QR updates by itself.</p></div><script>let lastQr='';async function poll(){try{const d=await(await fetch('/api/qr-status')).json();if(d.connected){document.body.innerHTML='<h2>Tech God bot is connected.</h2>';return}if(d.qr&&d.qr!==lastQr){lastQr=d.qr;document.getElementById('qr').src=d.qr}const pc=document.getElementById('pairCode');if(pc&&d.pairingCode)pc.innerHTML='<h1 style="letter-spacing:4px">'+d.pairingCode+'</h1>'}catch(e){}}poll();setInterval(poll,2000);async function getCode(){const m=document.getElementById('codeMsg');m.textContent='Requesting code...';try{const p=document.getElementById('phone').value;const d=await(await fetch('/api/pair-code?phone='+encodeURIComponent(p))).json();if(d.code){document.getElementById('pairCode').innerHTML='<h1 style=\"letter-spacing:4px\">'+d.code+'</h1>';m.textContent='Enter this code in WhatsApp > Linked devices > Link with phone number instead'}else m.textContent='Error: '+d.error}catch(e){m.textContent='Error: '+e.message}}</script>`);
   }
   if (urlPath === '/session-id') {
     // After scanning the QR and connecting, open this page, copy the
@@ -92,6 +109,7 @@ const startTime = Date.now();
 let pairingRequested = false;
 let pairingTimer = null;
 let restartTimer = null;
+let currentSock = null;
 const spamMap = new Map();
 const runtime = () => {
   const s = Math.floor((Date.now() - startTime) / 1000);
@@ -173,29 +191,16 @@ async function startBot() {
     syncFullHistory: false,
     shouldSyncHistoryMessage: () => false,
     getMessage: async () => undefined,
+    connectTimeoutMs: 20000,
+    keepAliveIntervalMs: 15000,
+    generateHighQualityLinkPreview: false,
   });
+  currentSock = sock;
 
-  if (!sock.authState.creds.registered && config.phoneNumber && !pairingRequested) {
-    pairingRequested = true;
-    // WhatsApp rate-limits pairing code requests (rate-overlimit) after
-    // repeated restarts. Retry slowly with backoff instead of giving up,
-    // so the bot recovers on its own without another redeploy.
-    let attempt = 0;
-    const requestCode = async () => {
-      attempt += 1;
-      try {
-        const code = await sock.requestPairingCode(config.phoneNumber);
-        latestPairingCode = code;
-        console.log(`\nPairing code: ${code}`);
-        console.log('WhatsApp > Linked devices > Link device > Link with phone number instead\n');
-      } catch (e) {
-        const waitMin = Math.min(5 * attempt, 30);
-        console.log(`Pairing code error: ${e.message}. Retrying in ${waitMin} minutes. Do not redeploy, that resets the wait.`);
-        pairingTimer = setTimeout(requestCode, waitMin * 60 * 1000);
-      }
-    };
-    pairingTimer = setTimeout(requestCode, 3000);
-  }
+  // NOTE: pairing code is NOT requested automatically. Requesting a code
+  // on the same socket while the user scans the QR makes WhatsApp kill
+  // the link (515 -> 503 -> 401 logged out). The code is requested only
+  // when the user taps "Get pairing code" on the /pair page.
 
   sock.ev.on('creds.update', saveCreds);
 
