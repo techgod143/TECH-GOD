@@ -149,11 +149,33 @@ No QR scanning needed — pairing code login is built in.
 
 If `PHONE_NUMBER` is not set, the bot falls back to QR login in the terminal.
 
+### QR scan + SESSION_ID (recommended for cloud hosts)
+
+Pairing codes can hit WhatsApp's `rate-overlimit` after repeated restarts.
+Use the QR page instead, then save a `SESSION_ID` so future redeploys log
+in automatically with no pairing at all:
+
+1. Deploy the bot and open **your bot URL + `/qr`** — for example
+   `https://your-bot-url/qr`.
+2. On your phone open **WhatsApp → Linked devices → Link device** and scan
+   the QR. It refreshes automatically.
+3. After the bot connects, open **your bot URL + `/session-id`** and copy
+   the `SESSION_ID` shown there.
+4. Add it in your host variables as `SESSION_ID` (Koyeb / Render / Heroku
+   → Environment variables) and redeploy once.
+5. Done — every future restart or redeploy restores the session from
+   `SESSION_ID`. No pairing code, no QR.
+
+> ⚠️ **Never share your `SESSION_ID` or your `/session-id` link with
+> anyone, and never commit it to GitHub.** Anyone who has it can use your
+> WhatsApp account.
+
 ## Environment Variables
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `PHONE_NUMBER` | ✅ Yes | — | Bot number with country code, no `+`. Example: `91XXXXXXXXXX` |
+| `SESSION_ID` | No | — | Saved session from the `/session-id` page. Restores login after redeploys, no pairing needed. Keep it secret |
 | `OWNER_NUMBER` | No | — | Owner number with country code |
 | `BOT_NAME` | No | `Tech God` | Name shown by the bot |
 | `PREFIX` | No | `.` | Command prefix |

@@ -1,6 +1,9 @@
 // Tech God - WhatsApp Bot
 const fs = require('fs');
 const http = require('http');
+const path = require('path');
+const { encodeSession, restoreSession } = require('./lib/session-id');
+const sessionDir = path.join(__dirname, 'session');
 
 // Health server for cloud hosts (Koyeb/Render) that health-check a web port.
 // Without this, the host kills the bot when the TCP health check fails.
@@ -30,10 +33,20 @@ http.createServer(async (req, res) => {
       return res.end('QR error: ' + e.message);
     }
   }
+  if (req.url === '/session-id') {
+    // After scanning the QR and connecting, open this page, copy the
+    // SESSION_ID and save it in your host variables. Future redeploys
+    // then log in automatically, no pairing code or QR needed.
+    // WARNING: anyone with this ID can use your WhatsApp session.
+    // Never share it or commit it to GitHub.
+    const id = botConnected ? encodeSession(sessionDir) : null;
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    if (!id) return res.end('<meta http-equiv="refresh" content="5"><h2>Bot is not connected yet. Scan the QR first: <a href="/qr">/qr</a></h2>');
+    return res.end(`<title>Tech God Session ID</title><div style="font-family:sans-serif;max-width:800px;margin:20px auto"><h2>Your SESSION_ID</h2><p>Copy this and add it as the <b>SESSION_ID</b> variable in your host (Koyeb/Render/Heroku). After that, redeploys log in automatically.</p><p style="color:red"><b>Never share this ID with anyone. Anyone who has it can use your WhatsApp.</b></p><textarea style="width:100%;height:220px" readonly onclick="this.select()">${id}</textarea></div>`);
+  }
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('Tech God bot is running\n');
 }).listen(healthPort, () => console.log(`Health server listening on port ${healthPort}`));
-const path = require('path');
 const pino = require('pino');
 const config = require('./config');
 const { data } = require('./lib/store');
@@ -61,7 +74,14 @@ const runtime = () => {
 };
 
 async function startBot() {
-  const { state, saveCreds } = await useMultiFileAuthState(path.join(__dirname, 'session'));
+  // Restore the session from the SESSION_ID variable when there is no
+  // saved session on disk (fresh deploy on a cloud host).
+  if (config.sessionId && !fs.existsSync(path.join(sessionDir, 'creds.json'))) {
+    if (restoreSession(sessionDir, config.sessionId)) {
+      console.log('Session restored from SESSION_ID variable.');
+    }
+  }
+  const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
   const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
   const sock = makeWASocket({
     version,

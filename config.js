@@ -10,6 +10,7 @@ module.exports = {
   prefix: process.env.PREFIX || '.',
   ownerNumber: (process.env.OWNER_NUMBER || '').replace(/\D/g, ''),
   phoneNumber: (process.env.PHONE_NUMBER || '').replace(/\D/g, ''),
+  sessionId: process.env.SESSION_ID || '',
   alwaysOnline: bool(process.env.ALWAYS_ONLINE, true),
   autoStatusSeen: bool(process.env.AUTO_STATUS_SEEN, true),
   autoStatusReact: bool(process.env.AUTO_STATUS_REACT, true),
