@@ -108,10 +108,20 @@ async function startBot() {
     }
   });
 
+  const seenMsgIds = new Set();
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
+    // 'notify' = incoming messages. Commands sent from the bot's own phone
+    // arrive as 'append', so accept those too (only own command messages,
+    // deduped by message id so nothing runs twice).
+    if (type !== 'notify' && type !== 'append') return;
     for (const msg of messages) {
       if (!msg.message) continue;
+      if (type === 'append' && !msg.key.fromMe) continue;
+      if (msg.key.id) {
+        if (seenMsgIds.has(msg.key.id)) continue;
+        seenMsgIds.add(msg.key.id);
+        if (seenMsgIds.size > 500) seenMsgIds.clear();
+      }
       const jid = msg.key.remoteJid;
       const sender = msg.key.participant || jid;
       const isGroup = jid.endsWith('@g.us');
@@ -126,12 +136,11 @@ async function startBot() {
         }
         continue;
       }
-      if (msg.key.fromMe && !msg.message.conversation?.startsWith(config.prefix)) continue;
-
       const text = msg.message.conversation ||
         msg.message.extendedTextMessage?.text ||
         msg.message.imageMessage?.caption ||
         msg.message.videoMessage?.caption || '';
+      if (msg.key.fromMe && !text.startsWith(config.prefix)) continue;
 
       // Group protections
       const g = data.groups[jid] || {};
