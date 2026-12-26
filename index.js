@@ -15,6 +15,15 @@ let latestQr = null;
 let latestPairingCode = null;
 let botConnected = false;
 http.createServer(async (req, res) => {
+  if (req.url === '/qr.png') {
+    if (!latestQr || botConnected) { res.writeHead(404); return res.end(); }
+    try {
+      const QRCode = require('qrcode');
+      const png = await QRCode.toBuffer(latestQr, { width: 640, margin: 2, errorCorrectionLevel: 'M' });
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+      return res.end(png);
+    } catch (e) { res.writeHead(500); return res.end(); }
+  }
   if (req.url === '/qr') {
     if (botConnected) {
       res.writeHead(200, { 'Content-Type': 'text/html' });
@@ -24,15 +33,8 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html' });
       return res.end('<meta http-equiv="refresh" content="3"><h2>QR is loading, please wait...</h2>');
     }
-    try {
-      const QRCode = require('qrcode');
-      const img = await QRCode.toDataURL(latestQr, { width: 420, margin: 2 });
-      res.writeHead(200, { 'Content-Type': 'text/html' });
-      return res.end(`<meta http-equiv="refresh" content="20"><title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img src="${img}" width="420" height="420"><p>QR refreshes automatically. Scan quickly.</p></div>`);
-    } catch (e) {
-      res.writeHead(500, { 'Content-Type': 'text/plain' });
-      return res.end('QR error: ' + e.message);
-    }
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    return res.end(`<title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img id="qr" src="/qr.png" width="420" height="420" style="max-width:92vw;height:auto"><p>Keep this page open. The QR updates by itself, do not reload.</p></div><script>setInterval(()=>{document.getElementById('qr').src='/qr.png?t='+Date.now()},8000)</script>`);
   }
   if (req.url === '/pair') {
     // Both login options on one page: scan the QR, or enter the
@@ -41,19 +43,12 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html' });
       return res.end('<h2>Tech God bot is already connected.</h2><p>Get your SESSION_ID: <a href="/session-id">/session-id</a></p>');
     }
-    let qrImg = '<p>QR is loading...</p>';
-    if (latestQr) {
-      try {
-        const QRCode = require('qrcode');
-        const img = await QRCode.toDataURL(latestQr, { width: 360, margin: 2 });
-        qrImg = `<img src="${img}" width="360" height="360">`;
-      } catch (_) {}
-    }
+    const qrImg = '<img id="qr" src="/qr.png" width="420" height="420" style="max-width:92vw;height:auto">';
     const codeHtml = latestPairingCode
       ? `<h1 style="letter-spacing:4px">${latestPairingCode}</h1><p>WhatsApp &gt; Linked devices &gt; Link device &gt; Link with phone number instead</p>`
       : '<p>Pairing code is not available yet (WhatsApp rate limit). Use the QR scan, or wait and refresh.</p>';
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    return res.end(`<meta http-equiv="refresh" content="20"><title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Page refreshes automatically.</p></div>`);
+    return res.end(`<title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Keep this page open, do not reload. The QR updates by itself.</p></div><script>setInterval(()=>{document.getElementById('qr').src='/qr.png?t='+Date.now()},8000)</script>`);
   }
   if (req.url === '/session-id') {
     // After scanning the QR and connecting, open this page, copy the
