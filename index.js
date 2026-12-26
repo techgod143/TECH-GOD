@@ -83,8 +83,14 @@ async function startBot() {
     }
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode;
-      if (code !== DisconnectReason.loggedOut) startBot();
-      else console.log('Logged out. Delete session folder and connect again.');
+      console.log('Connection closed, code:', code);
+      if (code !== DisconnectReason.loggedOut) {
+        // If pairing never completed, the old pairing code is dead once the
+        // socket closes. Allow a fresh code on the next start instead of
+        // leaving the operator entering an expired code.
+        if (!sock.authState.creds.registered) pairingRequested = false;
+        setTimeout(startBot, 3000);
+      } else console.log('Logged out. Delete session folder and connect again.');
     }
   });
 
