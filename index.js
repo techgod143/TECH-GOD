@@ -12,10 +12,15 @@ const healthPort = Number(process.env.PORT || 8000);
 // (rate-overlimit) after repeated attempts; scanning a QR is the
 // alternative way to link. Open /qr and scan it from WhatsApp.
 let latestQr = null;
+let latestQrDataUrl = null;
 let latestPairingCode = null;
 let botConnected = false;
 http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath === '/api/qr-status') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ qr: latestQrDataUrl, connected: botConnected, pairingCode: latestPairingCode }));
+  }
   if (urlPath === '/qr.png') {
     if (!latestQr || botConnected) { res.writeHead(404); return res.end(); }
     try {
@@ -35,7 +40,7 @@ http.createServer(async (req, res) => {
       return res.end('<meta http-equiv="refresh" content="3"><h2>QR is loading, please wait...</h2>');
     }
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    return res.end(`<title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img id="qr" src="/qr.png" width="420" height="420" style="max-width:92vw;height:auto"><p>Keep this page open. The QR updates by itself, do not reload.</p></div><script>setInterval(()=>{document.getElementById('qr').src='/qr.png?t='+Date.now()},8000)</script>`);
+    return res.end(`<title>Tech God QR</title><div style="text-align:center;font-family:sans-serif"><h2>Scan with WhatsApp</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p><img id="qr" alt="QR code" width="420" height="420" style="max-width:92vw;height:auto"><p>Keep this page open. The QR updates by itself, do not reload.</p></div><script>let lastQr='';async function poll(){try{const d=await(await fetch('/api/qr-status')).json();if(d.connected){document.body.innerHTML='<h2>Tech God bot is connected.</h2>';return}if(d.qr&&d.qr!==lastQr){lastQr=d.qr;document.getElementById('qr').src=d.qr}const pc=document.getElementById('pairCode');if(pc&&d.pairingCode)pc.innerHTML='<h1 style="letter-spacing:4px">'+d.pairingCode+'</h1>'}catch(e){}}poll();setInterval(poll,2000)</script>`);
   }
   if (urlPath === '/pair') {
     // Both login options on one page: scan the QR, or enter the
@@ -44,12 +49,12 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html' });
       return res.end('<h2>Tech God bot is already connected.</h2><p>Get your SESSION_ID: <a href="/session-id">/session-id</a></p>');
     }
-    const qrImg = '<img id="qr" src="/qr.png" width="420" height="420" style="max-width:92vw;height:auto">';
-    const codeHtml = latestPairingCode
+    const qrImg = '<img id="qr" alt="QR code" width="420" height="420" style="max-width:92vw;height:auto">';
+    const codeHtml = '<div id="pairCode">' + (latestPairingCode
       ? `<h1 style="letter-spacing:4px">${latestPairingCode}</h1><p>WhatsApp &gt; Linked devices &gt; Link device &gt; Link with phone number instead</p>`
-      : '<p>Pairing code is not available yet (WhatsApp rate limit). Use the QR scan, or wait and refresh.</p>';
+      : '<p>Pairing code is not available yet (WhatsApp rate limit). Use the QR scan, or wait and refresh.</p>') + '</div>';
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    return res.end(`<title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Keep this page open, do not reload. The QR updates by itself.</p></div><script>setInterval(()=>{document.getElementById('qr').src='/qr.png?t='+Date.now()},8000)</script>`);
+    return res.end(`<title>Tech God Pair</title><div style="text-align:center;font-family:sans-serif"><h2>Option 1: Scan QR</h2><p>WhatsApp &gt; Linked devices &gt; Link device</p>${qrImg}<hr><h2>Option 2: Pairing code</h2>${codeHtml}<p>Keep this page open, do not reload. The QR updates by itself.</p></div><script>let lastQr='';async function poll(){try{const d=await(await fetch('/api/qr-status')).json();if(d.connected){document.body.innerHTML='<h2>Tech God bot is connected.</h2>';return}if(d.qr&&d.qr!==lastQr){lastQr=d.qr;document.getElementById('qr').src=d.qr}const pc=document.getElementById('pairCode');if(pc&&d.pairingCode)pc.innerHTML='<h1 style="letter-spacing:4px">'+d.pairingCode+'</h1>'}catch(e){}}poll();setInterval(poll,2000)</script>`);
   }
   if (urlPath === '/session-id') {
     // After scanning the QR and connecting, open this page, copy the
@@ -197,12 +202,15 @@ async function startBot() {
   sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
     if (qr) {
       latestQr = qr;
+      require('qrcode').toDataURL(qr, { width: 640, margin: 2 })
+        .then((u) => { latestQrDataUrl = u; }).catch(() => {});
       console.log('QR updated. Open the /qr page on the bot URL and scan it with WhatsApp.');
     }
     if (connection === 'open') {
       botConnected = true;
       if (pairingTimer) { clearTimeout(pairingTimer); pairingTimer = null; }
       latestQr = null;
+      latestQrDataUrl = null;
       latestPairingCode = null;
       console.log(`${config.botName} connected. ${Object.keys(commands).length} commands loaded.`);
       sendSessionMessages(sock);
