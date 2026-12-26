@@ -1,5 +1,14 @@
 // Tech God - WhatsApp Bot
 const fs = require('fs');
+const http = require('http');
+
+// Health server for cloud hosts (Koyeb/Render) that health-check a web port.
+// Without this, the host kills the bot when the TCP health check fails.
+const healthPort = Number(process.env.PORT || 8000);
+http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end('Tech God bot is running\n');
+}).listen(healthPort, () => console.log(`Health server listening on port ${healthPort}`));
 const path = require('path');
 const pino = require('pino');
 const config = require('./config');
@@ -37,6 +46,7 @@ async function startBot() {
     browser: Browsers.ubuntu('Chrome'),
     markOnlineOnConnect: config.alwaysOnline,
     syncFullHistory: false,
+    shouldSyncHistoryMessage: () => false,
   });
 
   if (!sock.authState.creds.registered && config.phoneNumber && !pairingRequested) {
@@ -56,9 +66,9 @@ async function startBot() {
     if (qr && !config.phoneNumber) console.log('Set PHONE_NUMBER for a pairing code, or scan QR.');
     if (connection === 'open') {
       console.log(`${config.botName} connected. ${Object.keys(commands).length} commands loaded.`);
-      if (config.alwaysOnline) {
+      if (config.alwaysOnline && !global.__presenceTimer) {
         sock.sendPresenceUpdate('available').catch(() => {});
-        setInterval(() => sock.sendPresenceUpdate('available').catch(() => {}), 30000);
+        global.__presenceTimer = setInterval(() => sock.sendPresenceUpdate('available').catch(() => {}), 30000);
       }
     }
     if (connection === 'close') {

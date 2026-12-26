@@ -12,7 +12,7 @@
   "main": "index.js",
   "name": "tech-god",
   "scripts": {
-    "start": "node index.js"
+    "start": "node --max-old-space-size=384 index.js"
   },
   "version": "1.0.0"
 }
