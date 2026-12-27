@@ -1,0 +1,28 @@
+services:
+  - type: worker
+    name: tech-god
+    runtime: node
+    plan: free
+    buildCommand: npm install && pip install -U yt-dlp || true
+    startCommand: npm start
+    envVars:
+      - key: PHONE_NUMBER
+        sync: false
+      - key: OWNER_NUMBER
+        sync: false
+      - key: BOT_NAME
+        value: Tech God
+      - key: PREFIX
+        value: .
+      - key: ALWAYS_ONLINE
+        value: "true"
+      - key: AUTO_STATUS_SEEN
+        value: "true"
+      - key: AUTO_STATUS_REACT
+        value: "true"
+      - key: STATUS_REACT_EMOJI
+        value: "💚"
+      - key: AUTO_READ_MESSAGES
+        value: "true"
+      - key: AUTO_CALL_REJECT
+        value: "true"
