@@ -6,7 +6,7 @@
 
 ### WhatsApp Bot by Tech God Sir
 
-`135 commands` • `QR + Pair Code` • `Always Online` • `Auto Status Seen + React`
+`156 commands` • `QR + Pair Code` • `Always Online` • `Auto Status Seen + React`
 
 </div>
 
@@ -14,8 +14,10 @@
 
 ## 🚀 Features
 
-- 📥 Download Instagram / YouTube / Facebook videos — `.insta <link>`
-- 🎵 Music, sticker, AI chat, group tools and 135 commands — type `.menu`
+- 📥 Download Instagram / YouTube / Facebook videos — `.insta <link>`, reply to a link with `.insta`, or just paste an Instagram link for auto-download
+- 👁️ `.vv` — reply to a view-once photo/video/audio to recover it as normal media
+- 🗑️ Anti-delete — deleted messages are saved to the sudo number with sender name/number
+- 🎵 Music, sticker, AI chat, group tools and 156 commands — type `.menu`
 - 💚 Auto status seen + react, auto read, auto call reject
 - 🔐 Login by QR scan **or** pair code — no chat history is loaded
 - ♻️ `SESSION_ID` restore — redeploy without scanning again
@@ -39,7 +41,9 @@ Open **[Tech God Bot Pair](https://techgod-pair.onrender.com/bot-pair)** → sca
 | `AUTO_STATUS_SEEN` | `true` |
 | `AUTO_STATUS_REACT` | `true` |
 | `STATUS_REACT_EMOJI` | Emoji(s) for status react, comma-separated list for random pick, e.g. 💔,🧈,🤐,💗 |
-| `AUTO_READ_MESSAGES` | `true` |
+| `SUDO_NUMBER` | Sudo number(s) with country code, comma separated. Deleted messages are saved here. If empty, `OWNER_NUMBER` is used |
+| `ANTI_DELETE` | Which deleted messages are saved to the sudo number: `chat` (private only), `group` (groups only), `both` (default), or `false` (off). Can also be changed with `.antidelete chat/group/both/false` |
+| `AUTO_READ_MESSAGES` | `true` = bot marks incoming messages as read (blue tick), `false` = do not auto-read. Can also be changed with `.read on/off` |
 | `AUTO_CALL_REJECT` | `true` |
 | `CALL_REJECT_MESSAGE` | Message sent when a call is rejected |
 | `INSTA_COOKIES` | Optional base64 Instagram cookies.txt for downloads when Instagram blocks the server |
