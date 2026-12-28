@@ -22,11 +22,9 @@
 
 ### Step 1 — Get your SESSION_ID
 
-Open the pair site, scan the QR or use the pair code, copy your `SESSION_ID`:
+Click the button, scan the QR or use the pair code, copy your `SESSION_ID`:
 
-```text
-https://techgod-pair.onrender.com/bot-pair
-```
+[![Get SESSION_ID](https://img.shields.io/badge/🔑_Get-SESSION__ID-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://techgod-pair.onrender.com/bot-pair)
 
 ### Step 2 — One click deploy
 
@@ -99,7 +97,10 @@ Only the linked number and `SUDO` numbers can use the bot — everyone else is i
 
 <div align="center">
 
-[YouTube](https://www.youtube.com/@techgod143) • [Instagram](https://instagram.com/musicgod143) • [WhatsApp Channel](https://whatsapp.com/channel/0029Va9Ufzi8kyyEnEHvOm1h) • [Telegram](https://t.me/techgod143)
+[![YouTube](https://img.shields.io/badge/YouTube-@techgod143-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@techgod143)
+[![Instagram](https://img.shields.io/badge/Instagram-@musicgod143-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/musicgod143)
+[![WhatsApp Channel](https://img.shields.io/badge/WhatsApp-Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029Va9Ufzi8kyyEnEHvOm1h)
+[![Telegram](https://img.shields.io/badge/Telegram-@techgod143-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/techgod143)
 
 ⚡ `Powered by TECH GOD` ⚡
 
