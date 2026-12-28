@@ -8,16 +8,6 @@
 
 </div>
 
-```text
-╔══════════════════════════════════════════════════════╗
-║   ⚡  T E C H - G O D   W H A T S A P P   B O T  ⚡   ║
-╠══════════════════════════════════════════════════════╣
-║   🔗 Bot Link :  https://techgod-pair.onrender.com   ║
-║   📦 Repo     :  github.com/techgod143/TECH-GOD      ║
-║   👑 Owner    :  Tech God Sir                        ║
-╚══════════════════════════════════════════════════════╝
-```
-
 ## 🚀 Deploy / Host
 
 ### Step 1 — Get your SESSION_ID
@@ -50,7 +40,12 @@ Then click **Deploy**. When it is live, send `.menu` on WhatsApp. Done ✅
 Copy-paste this whole block in Termux:
 
 ```bash
-pkg update -y && pkg install -y nodejs git ffmpeg python
+pkg update -y
+pkg upgrade -y
+pkg install -y nodejs
+pkg install -y git
+pkg install -y ffmpeg
+pkg install -y python
 git clone https://github.com/techgod143/TECH-GOD
 cd TECH-GOD
 npm install
