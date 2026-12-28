@@ -5,50 +5,34 @@ services:
     plan: free
     envVars:
       - key: SESSION_ID
-        value: "TECHGOD-XXXXXXXXXXXX"
         sync: false
       - key: SUDO
-        value: "919999999999"
         sync: false
       - key: PHONE_NUMBER
-        value: "919999999999"
         sync: false
       - key: BOT_NAME
-        value: "Tech God"
         sync: false
       - key: PREFIX
-        value: "."
         sync: false
       - key: ALWAYS_ONLINE
-        value: "false"
         sync: false
       - key: AUTO_STATUS_SEEN
-        value: "false"
         sync: false
       - key: AUTO_STATUS_REACT
-        value: "false"
         sync: false
       - key: STATUS_REACT_EMOJI
-        value: "null"
         sync: false
       - key: ANTI_DELETE
-        value: "both"
         sync: false
       - key: AUTO_READ_MESSAGES
-        value: "false"
         sync: false
       - key: AUTO_CALL_REJECT
-        value: "false"
         sync: false
       - key: CALL_REJECT_MESSAGE
-        value: "Sorry, calls are not accepted right now. Please send a message."
         sync: false
       - key: REMOVEBG_API_KEY
-        value: "null"
         sync: false
       - key: SPOTIFY_API_KEY
-        value: "null"
         sync: false
       - key: PORT
-        value: "8000"
         sync: false
