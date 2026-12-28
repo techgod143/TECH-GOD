@@ -4,17 +4,33 @@
 
 # ⚡ TECH-GOD ⚡
 
-### WhatsApp Bot by Tech God Sir
+### 👑 WhatsApp Bot by Tech God Sir 👑
 
 </div>
+
+```text
+╔══════════════════════════════════════════════════════╗
+║   ⚡  T E C H - G O D   W H A T S A P P   B O T  ⚡   ║
+╠══════════════════════════════════════════════════════╣
+║   🔗 Bot Link :  https://techgod-pair.onrender.com   ║
+║   📦 Repo     :  github.com/techgod143/TECH-GOD      ║
+║   👑 Owner    :  Tech God Sir                        ║
+╚══════════════════════════════════════════════════════╝
+```
 
 ## 🚀 Deploy / Host
 
 ### Step 1 — Get your SESSION_ID
 
-Open **[Tech God Bot Pair](https://techgod-pair.onrender.com/bot-pair)** → scan the QR or use the pair code → copy your `SESSION_ID`.
+Open the pair site, scan the QR or use the pair code, copy your `SESSION_ID`:
 
-### Step 2 — Click one deploy button
+```text
+https://techgod-pair.onrender.com/bot-pair
+```
+
+### Step 2 — One click deploy
+
+Click a button. All variables come pre-written — `false`, `null`, everything ready.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/techgod143/TECH-GOD)
 
@@ -22,7 +38,7 @@ Open **[Tech God Bot Pair](https://techgod-pair.onrender.com/bot-pair)** → sca
 
 ### Step 3 — Fill only these variables
 
-All variables come pre-written. You only fill your own data:
+You only paste your own data in these three:
 
 - `SESSION_ID` — the code from Step 1
 - `SUDO` — your WhatsApp number with country code, e.g. `919999999999`
