@@ -46,6 +46,34 @@ You only paste your own data in these three:
 
 Then click **Deploy**. When it is live, send `.menu` on WhatsApp. Done ✅
 
+
+## 📱 Host on Termux (Android)
+
+Copy-paste this whole block in Termux:
+
+```bash
+pkg update -y && pkg install -y nodejs git ffmpeg python
+git clone https://github.com/techgod143/TECH-GOD
+cd TECH-GOD
+npm install
+export SESSION_ID=TECHGOD-XXXXXXXXXXXX
+export SUDO=919999999999
+export PHONE_NUMBER=919999999999
+export ALWAYS_ONLINE=false
+export AUTO_STATUS_SEEN=false
+export AUTO_STATUS_REACT=false
+export STATUS_REACT_EMOJI=null
+export ANTI_DELETE=both
+export AUTO_READ_MESSAGES=false
+export AUTO_CALL_REJECT=false
+export REMOVEBG_API_KEY=null
+export SPOTIFY_API_KEY=null
+export PORT=8000
+npm start
+```
+
+Only change `SESSION_ID`, `SUDO` and `PHONE_NUMBER` to your own. Keep Termux open while the bot runs.
+
 ## ⚙️ All Variables
 
 | Variable | Value |
