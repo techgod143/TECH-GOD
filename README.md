@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/matrix.svg" width="100%" alt="TECH-GOD"/>
+<img src="assets/terminal.svg" width="100%" alt="TECH-GOD"/>
 
 # ⚡ TECH-GOD ⚡
 
