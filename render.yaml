@@ -15,27 +15,21 @@ services:
       - key: PREFIX
         value: "."
       - key: ALWAYS_ONLINE
-        value: "true"
+        value: "false"
       - key: AUTO_STATUS_SEEN
-        value: "true"
+        value: "false"
       - key: AUTO_STATUS_REACT
-        value: "true"
+        value: "false"
       - key: STATUS_REACT_EMOJI
-        value: "🫢,💗"
+        value: "null"
       - key: ANTI_DELETE
         value: "both"
       - key: AUTO_READ_MESSAGES
         value: "false"
       - key: AUTO_CALL_REJECT
-        value: "true"
+        value: "false"
       - key: CALL_REJECT_MESSAGE
         value: "Sorry, calls are not accepted right now. Please send a message."
-      - key: MAX_DOWNLOAD_MB
-        value: "50"
-      - key: INSTA_COOKIES
-        value: "null"
-      - key: OMDB_API_KEY
-        value: "null"
       - key: REMOVEBG_API_KEY
         value: "null"
       - key: SPOTIFY_API_KEY
