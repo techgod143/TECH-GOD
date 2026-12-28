@@ -3,7 +3,8 @@
     "@whiskeysockets/baileys": "latest",
     "pino": "^9.0.0",
     "qrcode": "^1.5.4",
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "sharp": "^0.33.5"
   },
   "description": "Tech God WhatsApp bot: downloaders, group admin, auto online/status/read/call-reject",
   "engines": {
