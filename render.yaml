@@ -24,6 +24,8 @@ services:
         sync: false
       - key: ANTI_DELETE
         sync: false
+      - key: ANTI_DELETE_STATUS
+        sync: false
       - key: AUTO_REACT
         sync: false
       - key: AUTO_READ_MESSAGES
