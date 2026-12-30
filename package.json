@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@whiskeysockets/baileys": "7.3.1",
+    "@whiskeysockets/baileys": "latest",
     "pino": "^9.0.0",
     "qrcode": "^1.5.4",
     "ffmpeg-static": "^5.2.0",
@@ -14,7 +14,7 @@
   "main": "index.js",
   "name": "tech-god",
   "scripts": {
-    "start": "node --expose-gc --max-old-space-size=384 index.js"
+    "start": "node --max-old-space-size=384 index.js"
   },
   "version": "1.0.0"
 }
